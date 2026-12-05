@@ -1,0 +1,54 @@
+mkdir food
+cd food
+new breakfast.txt
+new recipes.txt
+new shopping.txt
+new market.txt
+new dessert.txt
+new notes.txt
+open breakfast.txt
+as alice add "Go to [[recipes.txt]]"
+save
+open recipes.txt
+as alice add "See [[breakfast.txt]] and [[shopping.txt]]"
+save
+open shopping.txt
+as alice add "Buy at [[market.txt]]"
+save
+open dessert.txt
+as alice add "Try [[recipes.txt]] or [[recipes.txt]]."
+save
+open notes.txt
+as alice add "Ghost [[ghost.txt]] [[my notes]] [[../x.txt]] [recipes.txt]"
+save
+open recipes.txt
+backlinks
+related 2
+related 0
+show
+broken
+orphans
+open dessert.txt
+as alice edit 1 "Try [[recipes.txt]]."
+save
+show
+as alice delete 1
+save
+open recipes.txt
+backlinks
+new ghost.txt
+broken
+open ghost.txt
+backlinks
+cd /food
+rm market.txt
+broken
+restore 1
+broken
+cd /
+search go
+search recipes
+open /food/shopping.txt
+backlinks
+cd /
+broken

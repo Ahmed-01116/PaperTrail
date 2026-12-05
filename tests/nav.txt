@@ -1,0 +1,37 @@
+mkdir university
+cd university
+mkdir assignments
+new notes.txt
+new notes.txt
+cd assignments
+new draft.txt
+cd ..
+pwd
+new notes@home.txt
+cd missing
+cd notes.txt
+open assignments
+new
+cd /
+cd ..
+as alice add "Hi."
+frobnicate
+cd /university/assignments
+mkdir project
+cd project
+mkdir final
+cd final
+open /university/assignments/draft.txt
+cd /university/assignments/project/final
+new draft.txt
+open draft.txt
+cd /
+mkdir university2
+cd university2
+mkdir a_long_name_of_exactly_32_chars_
+cd a_long_name_of_exactly_32_chars_
+cd /
+new Notes.txt
+new notes.txt
+new a_name_that_is_exactly_thirtythree
+as bob-1 add "x"

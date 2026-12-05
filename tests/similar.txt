@@ -1,0 +1,33 @@
+new recipes.txt
+open recipes.txt
+as alice add "Pancakes need eggs and flour."
+as bob add "Serve with honey."
+as alice add "Cook five minutes per side."
+save
+fork recipes.txt vegan.txt
+open vegan.txt
+as carol edit 2 "Serve with maple syrup."
+as carol insert 4 "Top with berries."
+save
+new a.txt
+open a.txt
+as x add "Preheat the oven to 180 degrees."
+new b.txt
+open b.txt
+as x add "Preheat the oven to 180 degrees."
+as x add "Mix the flour and the eggs."
+as x add "Pour the batter into the tin and bake for twenty minutes."
+new tiny.txt
+open tiny.txt
+as x add "two words"
+similar 5 0
+similar 3 50
+similar 3
+similar 2 101
+similar 0
+rm b.txt
+open b.txt
+save
+cd /
+rm b.txt
+similar 3

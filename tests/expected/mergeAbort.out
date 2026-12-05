@@ -1,0 +1,41 @@
+root $ new recipes.txt
+created recipes.txt (F1)
+root $ open recipes.txt
+root > recipes.txt $ as alice add "Pancakes need eggs and flour."
+staged InsertLine(L1)
+root > recipes.txt $ as bob add "Serve with honey."
+staged InsertLine(L2)
+root > recipes.txt $ as alice add "Cook five minutes per side."
+staged InsertLine(L3)
+root > recipes.txt $ save
+saved c2 (3 ops)
+root > recipes.txt $ fork recipes.txt vegan.txt
+created vegan.txt (F2) as a fork of recipes.txt at c2
+root > recipes.txt $ open vegan.txt
+root > vegan.txt $ as carol edit 1 "Pancakes need flax and flour."
+staged EditLine(L1)
+root > vegan.txt $ save
+saved c3 (1 op)
+root > vegan.txt $ open recipes.txt
+root > recipes.txt $ as alice edit 1 "Pancakes need eggs, flour and milk."
+staged EditLine(L1)
+root > recipes.txt $ save
+saved c4 (1 op)
+root > recipes.txt $ merge vegan.txt into recipes.txt
+conflict on L1 (edit vs edit)
+  current : "Pancakes need eggs, flour and milk."
+  incoming: "Pancakes need flax and flour."
+choose keep or take (or abort): abort
+merge aborted, nothing changed
+root > recipes.txt $ show
+1 [alice] Pancakes need eggs, flour and milk.
+2 [bob] Serve with honey.
+3 [alice] Cook five minutes per side.
+recipes.txt | head c4 | 3 lines | staged 0 | links out 0 | backlinks 0 | blocked 0
+root > recipes.txt $ merge vegan.txt into recipes.txt
+conflict on L1 (edit vs edit)
+  current : "Pancakes need eggs, flour and milk."
+  incoming: "Pancakes need flax and flour."
+choose keep or take (or abort): 
+merge aborted, nothing changed
+allocations: 0 live

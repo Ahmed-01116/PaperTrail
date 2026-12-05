@@ -1,0 +1,32 @@
+new menu.txt
+new starters.txt
+new sauces.txt
+new lunch.txt
+open sauces.txt
+as carol add "Mint chutney."
+save
+open starters.txt
+as bob add "Soup of the day."
+as bob embed sauces.txt
+save
+open menu.txt
+as alice add "Today's menu:"
+as alice embed starters.txt
+as bob add "Dessert: ice cream."
+save
+show
+open sauces.txt
+as carol embed menu.txt
+as carol embed sauces.txt
+as carol embed nope.txt
+open lunch.txt
+as carol embed sauces.txt
+open sauces.txt
+as carol add "{{embed:menu.txt}}"
+save
+show
+discard
+open lunch.txt
+save
+show
+broken

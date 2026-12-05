@@ -1,0 +1,86 @@
+# Regression checks for the review findings (each block is one finding).
+# 1. An aborted merge leaves the "exact lookups avoided" counter unchanged.
+block spam
+new a.txt
+open a.txt
+as alice add "x"
+save
+fork a.txt b.txt
+as alice edit 1 "eggs milk y"
+save
+open b.txt
+as bob add "honey toast"
+as bob edit 1 "tea z"
+save
+open a.txt
+blocked
+merge b.txt into a.txt
+abort
+blocked
+# 7. A rejected fork does not use up a FileID (the next new gets F4, not F5).
+new e.txt
+open e.txt
+as alice add "{{embed:g.txt}}"
+save
+fork e.txt g.txt
+new h.txt
+# 2. An embed line obeys the 200-character limit.
+cd /
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+mkdir abcdefghijklmnopqrstuvwxyz012345
+cd abcdefghijklmnopqrstuvwxyz012345
+new t.txt
+cd /
+open h.txt
+as alice embed /abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/t.txt
+show
+# 3 and 6. Restored names stay within 32 characters; .env keeps its extension.
+cd /
+new abcdefghijklmnopqrstuvwxyz01.txt
+rm abcdefghijklmnopqrstuvwxyz01.txt
+new abcdefghijklmnopqrstuvwxyz01.txt
+restore 1
+new .env
+rm .env
+new .env
+restore 2
+# 4. The original parent is remembered by identity, not by path.
+mkdir dir
+cd dir
+new f
+cd /
+rm dir/f
+rm dir
+mkdir dir
+restore 3
+# 5. A restored file keeps its place in creation order (ls ties).
+mkdir order
+cd order
+new first.txt
+new second.txt
+rm first.txt
+restore 5
+ls ext
+# 11. Numeric arguments of any length.
+open second.txt
+as bob insert 99999999999999999999 "x"
+as bob delete 0007
+restore 00042
+related 1000000
+similar 5000000 50
+fptest bloom 16 65 1
+fptest bloom 99999999 7 1
+# 10. Failed run and exit commands are checked too (2 commands).
+check on
+run missing.txt
+exit extra
+check off

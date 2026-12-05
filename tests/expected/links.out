@@ -1,0 +1,99 @@
+root $ mkdir food
+root $ cd food
+root > food $ new breakfast.txt
+created breakfast.txt (F1)
+root > food $ new recipes.txt
+created recipes.txt (F2)
+root > food $ new shopping.txt
+created shopping.txt (F3)
+root > food $ new market.txt
+created market.txt (F4)
+root > food $ new dessert.txt
+created dessert.txt (F5)
+root > food $ new notes.txt
+created notes.txt (F6)
+root > food $ open breakfast.txt
+root > food > breakfast.txt $ as alice add "Go to [[recipes.txt]]"
+staged InsertLine(L1)
+root > food > breakfast.txt $ save
+saved c7 (1 op)
+root > food > breakfast.txt $ open recipes.txt
+root > food > recipes.txt $ as alice add "See [[breakfast.txt]] and [[shopping.txt]]"
+staged InsertLine(L2)
+root > food > recipes.txt $ save
+saved c8 (1 op)
+root > food > recipes.txt $ open shopping.txt
+root > food > shopping.txt $ as alice add "Buy at [[market.txt]]"
+staged InsertLine(L3)
+root > food > shopping.txt $ save
+saved c9 (1 op)
+root > food > shopping.txt $ open dessert.txt
+root > food > dessert.txt $ as alice add "Try [[recipes.txt]] or [[recipes.txt]]."
+staged InsertLine(L4)
+root > food > dessert.txt $ save
+saved c10 (1 op)
+root > food > dessert.txt $ open notes.txt
+root > food > notes.txt $ as alice add "Ghost [[ghost.txt]] [[my notes]] [[../x.txt]] [recipes.txt]"
+staged InsertLine(L5)
+root > food > notes.txt $ save
+saved c11 (1 op)
+root > food > notes.txt $ open recipes.txt
+root > food > recipes.txt $ backlinks
+breakfast.txt
+dessert.txt
+root > food > recipes.txt $ related 2
+1 breakfast.txt
+1 shopping.txt
+2 market.txt
+root > food > recipes.txt $ related 0
+root > food > recipes.txt $ show
+1 [alice] See [[breakfast.txt]] and [[shopping.txt]]
+recipes.txt | head c8 | 1 line | staged 0 | links out 2 | backlinks 2 | blocked 0
+root > food > recipes.txt $ broken
+notes.txt -> ghost.txt (link)
+root > food > recipes.txt $ orphans
+dessert.txt
+notes.txt
+root > food > recipes.txt $ open dessert.txt
+root > food > dessert.txt $ as alice edit 1 "Try [[recipes.txt]]."
+staged EditLine(L4)
+root > food > dessert.txt $ save
+saved c12 (1 op)
+root > food > dessert.txt $ show
+1 [alice] Try [[recipes.txt]].
+dessert.txt | head c12 | 1 line | staged 0 | links out 1 | backlinks 0 | blocked 0
+root > food > dessert.txt $ as alice delete 1
+staged DeleteLine(L4)
+root > food > dessert.txt $ save
+saved c13 (1 op)
+root > food > dessert.txt $ open recipes.txt
+root > food > recipes.txt $ backlinks
+breakfast.txt
+root > food > recipes.txt $ new ghost.txt
+created ghost.txt (F7)
+root > food > recipes.txt $ broken
+root > food > recipes.txt $ open ghost.txt
+root > food > ghost.txt $ backlinks
+notes.txt
+root > food > ghost.txt $ cd /food
+root > food $ rm market.txt
+moved market.txt to the recycle bin as item 1
+root > food $ broken
+shopping.txt -> market.txt (link)
+root > food $ restore 1
+restored /food/market.txt
+root > food $ broken
+root > food $ cd /
+root $ search go
+/food/breakfast.txt:1 [alice] Go to [[recipes.txt]]
+1 match in 1 document (bloom: 1 of 7 documents passed)
+root $ search recipes
+/food/breakfast.txt:1 [alice] Go to [[recipes.txt]]
+/food/notes.txt:1 [alice] Ghost [[ghost.txt]] [[my notes]] [[../x.txt]] [recipes.txt]
+2 matches in 2 documents (bloom: 3 of 7 documents passed)
+root $ open /food/shopping.txt
+root > food > shopping.txt $ backlinks
+recipes.txt
+root > food > shopping.txt $ cd /
+root $ broken
+allocations: 0 live

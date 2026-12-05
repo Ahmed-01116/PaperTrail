@@ -1,0 +1,15 @@
+fptest bloom 160 7 64
+fptest bloom 320 7 64
+fptest bloom 640 7 64
+fptest bloom 1280 7 64
+fptest bloom 2560 7 64
+fptest bloom 640 1 64
+fptest bloom 640 2 64
+fptest bloom 640 4 64
+fptest bloom 640 7 64
+fptest bloom 640 10 64
+fptest bloom 640 14 64
+fptest counting 320 7 64
+fptest counting 640 7 64
+fptest counting 1280 7 64
+fptest counting 256 7 200

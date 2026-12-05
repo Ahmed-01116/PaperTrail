@@ -1,0 +1,76 @@
+root $ new menu.txt
+created menu.txt (F1)
+root $ new starters.txt
+created starters.txt (F2)
+root $ new sauces.txt
+created sauces.txt (F3)
+root $ new lunch.txt
+created lunch.txt (F4)
+root $ open sauces.txt
+root > sauces.txt $ as carol add "Mint chutney."
+staged InsertLine(L1)
+root > sauces.txt $ save
+saved c5 (1 op)
+root > sauces.txt $ open starters.txt
+root > starters.txt $ as bob add "Soup of the day."
+staged InsertLine(L2)
+root > starters.txt $ as bob embed sauces.txt
+staged InsertLine(L3)
+root > starters.txt $ save
+saved c6 (2 ops)
+root > starters.txt $ open menu.txt
+root > menu.txt $ as alice add "Today's menu:"
+staged InsertLine(L4)
+root > menu.txt $ as alice embed starters.txt
+staged InsertLine(L5)
+root > menu.txt $ as bob add "Dessert: ice cream."
+staged InsertLine(L6)
+root > menu.txt $ save
+saved c7 (3 ops)
+root > menu.txt $ show
+1 [alice] Today's menu:
+2 [alice] {{embed:starters.txt}}
+    [bob] Soup of the day.
+    [bob] {{embed:sauces.txt}}
+        [carol] Mint chutney.
+3 [bob] Dessert: ice cream.
+menu.txt | head c7 | 3 lines | staged 0 | links out 0 | backlinks 0 | blocked 0
+root > menu.txt $ open sauces.txt
+root > sauces.txt $ as carol embed menu.txt
+error: embed rejected, it would create a cycle
+  menu.txt -> starters.txt -> sauces.txt -> menu.txt
+root > sauces.txt $ as carol embed sauces.txt
+error: embed rejected, it would create a cycle
+  sauces.txt -> sauces.txt
+root > sauces.txt $ as carol embed nope.txt
+error: nope.txt does not exist
+root > sauces.txt $ open lunch.txt
+root > lunch.txt $ as carol embed sauces.txt
+staged InsertLine(L7)
+root > lunch.txt $ open sauces.txt
+root > sauces.txt $ as carol add "{{embed:menu.txt}}"
+staged InsertLine(L8)
+root > sauces.txt $ save
+error: save rejected, it would create an embed cycle
+  menu.txt -> starters.txt -> sauces.txt -> menu.txt
+root > sauces.txt $ show
+1 [carol] Mint chutney.
+2 [carol] {{embed:menu.txt}}
+    [alice] Today's menu:
+    [alice] {{embed:starters.txt}}
+        [bob] Soup of the day.
+        [bob] {{embed:sauces.txt}}
+            [embed cycle skipped]
+    [bob] Dessert: ice cream.
+sauces.txt | head c5 | 2 lines | staged 1 | links out 0 | backlinks 0 | blocked 0
+root > sauces.txt $ discard
+discarded 1 staged op
+root > sauces.txt $ open lunch.txt
+root > lunch.txt $ save
+saved c8 (1 op)
+root > lunch.txt $ show
+1 [carol] {{embed:sauces.txt}}
+    [carol] Mint chutney.
+lunch.txt | head c8 | 1 line | staged 0 | links out 0 | backlinks 0 | blocked 0
+root > lunch.txt $ broken
+allocations: 0 live

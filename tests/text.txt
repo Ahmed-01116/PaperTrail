@@ -1,0 +1,39 @@
+mkdir university
+cd university
+new notes.txt
+open notes.txt
+show
+as alice add "Buy milk."
+as bob add "Call mom."
+as carol add "Read chapter 4."
+as alice add "Pay rent."
+show
+authors
+save
+as alice edit 1 "Buy oat milk."
+as alice delete 2
+discard
+show
+as alice add "Pay rent."
+cd ..
+cd university
+open notes.txt
+show
+discard
+discard
+save
+as bob insert 6 "Last."
+as bob insert 7 "Oops."
+as bob delete 9
+as bob edit 0 "x"
+as bob add Hello
+as bob add "no close
+as bob add "She said \"hi\"." 
+as bob add "C:\temp"
+as bob add "x" extra
+as bob add "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+as bob add ""
+as bob frob
+show
+rm notes.txt
+props notes.txt

@@ -1,0 +1,9 @@
+root $ check on
+root $ new a.txt
+created a.txt (F1)
+root $ open a.txt
+root > a.txt $ as alice add "Hi."
+staged InsertLine(L1)
+root > a.txt $ check off
+invariants: all ok (checked after 3 commands)
+allocations: 0 live

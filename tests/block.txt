@@ -1,0 +1,21 @@
+new notes.txt
+open notes.txt
+as alice add "Buy milk."
+as alice add "Call mom."
+as alice add "Read."
+as alice add "Pay rent."
+save
+block spam
+block spam
+block Spam!
+as bob add "Buy SPAM, eggs and milk."
+show
+block scam
+blocked
+as bob add "SPAM-free spammer spam2"
+unblock spam
+unblock hello
+blocked
+fptest bloom 640 7 64
+fptest counting 64 3 200
+fptest bloom 0 1 1

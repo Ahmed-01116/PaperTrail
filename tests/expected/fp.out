@@ -1,0 +1,65 @@
+root $ fptest bloom 160 7 64
+fptest bloom m=160 k=7 n=64
+formula : 64.46%    (1 - e^(-kn/m))^k
+measured : 79.72%   (7972 of 10000 queries answered "probably present")
+root $ fptest bloom 320 7 64
+fptest bloom m=320 k=7 n=64
+formula : 13.78%    (1 - e^(-kn/m))^k
+measured : 17.54%   (1754 of 10000 queries answered "probably present")
+root $ fptest bloom 640 7 64
+fptest bloom m=640 k=7 n=64
+formula : 0.82%    (1 - e^(-kn/m))^k
+measured : 0.83%   (83 of 10000 queries answered "probably present")
+root $ fptest bloom 1280 7 64
+fptest bloom m=1280 k=7 n=64
+formula : 0.02%    (1 - e^(-kn/m))^k
+measured : 0.04%   (4 of 10000 queries answered "probably present")
+root $ fptest bloom 2560 7 64
+fptest bloom m=2560 k=7 n=64
+formula : 0.00%    (1 - e^(-kn/m))^k
+measured : 0.00%   (0 of 10000 queries answered "probably present")
+root $ fptest bloom 640 1 64
+fptest bloom m=640 k=1 n=64
+formula : 9.52%    (1 - e^(-kn/m))^k
+measured : 8.63%   (863 of 10000 queries answered "probably present")
+root $ fptest bloom 640 2 64
+fptest bloom m=640 k=2 n=64
+formula : 3.29%    (1 - e^(-kn/m))^k
+measured : 3.17%   (317 of 10000 queries answered "probably present")
+root $ fptest bloom 640 4 64
+fptest bloom m=640 k=4 n=64
+formula : 1.18%    (1 - e^(-kn/m))^k
+measured : 0.93%   (93 of 10000 queries answered "probably present")
+root $ fptest bloom 640 7 64
+fptest bloom m=640 k=7 n=64
+formula : 0.82%    (1 - e^(-kn/m))^k
+measured : 0.83%   (83 of 10000 queries answered "probably present")
+root $ fptest bloom 640 10 64
+fptest bloom m=640 k=10 n=64
+formula : 1.02%    (1 - e^(-kn/m))^k
+measured : 1.17%   (117 of 10000 queries answered "probably present")
+root $ fptest bloom 640 14 64
+fptest bloom m=640 k=14 n=64
+formula : 1.90%    (1 - e^(-kn/m))^k
+measured : 2.67%   (267 of 10000 queries answered "probably present")
+root $ fptest counting 320 7 64
+fptest counting m=320 k=7 n=64
+formula : 13.78%    (1 - e^(-kn/m))^k
+measured : 17.54%   (1754 of 10000 queries answered "probably present")
+saturated counters: 0
+root $ fptest counting 640 7 64
+fptest counting m=640 k=7 n=64
+formula : 0.82%    (1 - e^(-kn/m))^k
+measured : 0.83%   (83 of 10000 queries answered "probably present")
+saturated counters: 0
+root $ fptest counting 1280 7 64
+fptest counting m=1280 k=7 n=64
+formula : 0.02%    (1 - e^(-kn/m))^k
+measured : 0.04%   (4 of 10000 queries answered "probably present")
+saturated counters: 0
+root $ fptest counting 256 7 200
+fptest counting m=256 k=7 n=200
+formula : 97.09%    (1 - e^(-kn/m))^k
+measured : 97.33%   (9733 of 10000 queries answered "probably present")
+saturated counters: 1
+allocations: 0 live

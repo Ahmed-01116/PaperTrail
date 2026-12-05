@@ -1,0 +1,55 @@
+root $ mkdir university
+root $ cd university
+root > university $ mkdir assignments
+root > university $ new notes.txt
+created notes.txt (F1)
+root > university $ new notes.txt
+error: notes.txt already exists in /university
+root > university $ cd assignments
+root > university > assignments $ new draft.txt
+created draft.txt (F2)
+root > university > assignments $ cd ..
+root > university $ pwd
+/university
+root > university $ new notes@home.txt
+error: invalid name "notes@home.txt"
+root > university $ cd missing
+error: missing does not exist
+root > university $ cd notes.txt
+error: notes.txt is not a folder
+root > university $ open assignments
+error: assignments is a folder, not a document
+root > university $ new
+error: usage: new <name>
+root > university $ cd /
+root $ cd ..
+error: already at the root
+root $ as alice add "Hi."
+error: no document is open
+root $ frobnicate
+error: unknown command "frobnicate"
+root $ cd /university/assignments
+root > university > assignments $ mkdir project
+root > university > assignments $ cd project
+root > ... > assignments > project $ mkdir final
+root > ... > assignments > project $ cd final
+root > ... > project > final $ open /university/assignments/draft.txt
+root > ... > assignments > draft.txt $ cd /university/assignments/project/final
+root > ... > project > final $ new draft.txt
+created draft.txt (F3)
+root > ... > project > final $ open draft.txt
+root > ... > project > final > draft.txt $ cd /
+root $ mkdir university2
+root $ cd university2
+root > university2 $ mkdir a_long_name_of_exactly_32_chars_
+root > university2 $ cd a_long_name_of_exactly_32_chars_
+root > ... > a_long_name_of_exactly_32_chars_ $ cd /
+root $ new Notes.txt
+created Notes.txt (F4)
+root $ new notes.txt
+created notes.txt (F5)
+root $ new a_name_that_is_exactly_thirtythree
+error: invalid name "a_name_that_is_exactly_thirtythree"
+root $ as bob-1 add "x"
+error: invalid author "bob-1"
+allocations: 0 live

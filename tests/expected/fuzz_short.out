@@ -1,0 +1,4 @@
+root $ fuzz 42 2000
+fuzz 42: 2000 commands run, written to fuzz_42.txt
+invariants: all ok (checked after 2000 commands)
+allocations: 0 live

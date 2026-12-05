@@ -1,0 +1,10 @@
+root $ mkdir food
+root $ cd food
+root > food $ new menu.txt
+created menu.txt (F1)
+root > food $ open menu.txt
+root > food > menu.txt $ as alice add "Soup of the day."
+staged InsertLine(L1)
+root > food > menu.txt $ save
+saved c2 (1 op)
+allocations: 0 live

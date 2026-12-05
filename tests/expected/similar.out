@@ -1,0 +1,70 @@
+root $ new recipes.txt
+created recipes.txt (F1)
+root $ open recipes.txt
+root > recipes.txt $ as alice add "Pancakes need eggs and flour."
+staged InsertLine(L1)
+root > recipes.txt $ as bob add "Serve with honey."
+staged InsertLine(L2)
+root > recipes.txt $ as alice add "Cook five minutes per side."
+staged InsertLine(L3)
+root > recipes.txt $ save
+saved c2 (3 ops)
+root > recipes.txt $ fork recipes.txt vegan.txt
+created vegan.txt (F2) as a fork of recipes.txt at c2
+root > recipes.txt $ open vegan.txt
+root > vegan.txt $ as carol edit 2 "Serve with maple syrup."
+staged EditLine(L2)
+root > vegan.txt $ as carol insert 4 "Top with berries."
+staged InsertLine(L4)
+root > vegan.txt $ save
+saved c3 (2 ops)
+root > vegan.txt $ new a.txt
+created a.txt (F3)
+root > vegan.txt $ open a.txt
+root > a.txt $ as x add "Preheat the oven to 180 degrees."
+staged InsertLine(L5)
+root > a.txt $ new b.txt
+created b.txt (F4)
+root > a.txt $ open b.txt
+root > b.txt $ as x add "Preheat the oven to 180 degrees."
+staged InsertLine(L6)
+root > b.txt $ as x add "Mix the flour and the eggs."
+staged InsertLine(L7)
+root > b.txt $ as x add "Pour the batter into the tin and bake for twenty minutes."
+staged InsertLine(L8)
+root > b.txt $ new tiny.txt
+created tiny.txt (F5)
+root > b.txt $ open tiny.txt
+root > tiny.txt $ as x add "two words"
+staged InsertLine(L9)
+root > tiny.txt $ similar 5 0
+rank  A                 B                  bloom   exact   note
+1     a.txt             b.txt               100%    100%
+2     recipes.txt       vegan.txt            82%     73%   fork-related (LCA c2)
+3     recipes.txt       a.txt                25%      0%
+4     recipes.txt       b.txt                10%      0%
+5     vegan.txt         a.txt                 0%      0%
+root > tiny.txt $ similar 3 50
+rank  A                 B                  bloom   exact   note
+1     a.txt             b.txt               100%    100%
+2     recipes.txt       vegan.txt            82%     73%   fork-related (LCA c2)
+root > tiny.txt $ similar 3
+rank  A                 B                  bloom   exact   note
+1     a.txt             b.txt               100%    100%
+2     recipes.txt       vegan.txt            82%     73%   fork-related (LCA c2)
+root > tiny.txt $ similar 2 101
+error: usage: similar <k> [percent]
+root > tiny.txt $ similar 0
+error: usage: similar <k> [percent]
+root > tiny.txt $ rm b.txt
+error: b.txt has staged changes; save or discard first
+root > tiny.txt $ open b.txt
+root > b.txt $ save
+saved c7 (3 ops)
+root > b.txt $ cd /
+root $ rm b.txt
+moved b.txt to the recycle bin as item 1
+root $ similar 3
+rank  A                 B                  bloom   exact   note
+1     recipes.txt       vegan.txt            82%     73%   fork-related (LCA c2)
+allocations: 0 live

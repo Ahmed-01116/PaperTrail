@@ -1,0 +1,24 @@
+new draft.txt
+mkdir u
+cd u
+mkdir a
+cd a
+new draft.txt
+rm draft.txt
+cd ..
+rm a
+restore 1
+new draft_restored.txt
+mkdir sub
+cd sub
+new n.txt
+rm n.txt
+cd ..
+rm sub
+mkdir sub
+cd sub
+new n.txt
+restore 3
+cd /u
+restore 4
+ls

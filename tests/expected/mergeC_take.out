@@ -1,0 +1,39 @@
+root $ new recipes.txt
+created recipes.txt (F1)
+root $ open recipes.txt
+root > recipes.txt $ as alice add "Pancakes need eggs and flour."
+staged InsertLine(L1)
+root > recipes.txt $ as bob add "Serve with honey."
+staged InsertLine(L2)
+root > recipes.txt $ as alice add "Cook five minutes per side."
+staged InsertLine(L3)
+root > recipes.txt $ save
+saved c2 (3 ops)
+root > recipes.txt $ fork recipes.txt vegan.txt
+created vegan.txt (F2) as a fork of recipes.txt at c2
+root > recipes.txt $ open vegan.txt
+root > vegan.txt $ as carol edit 2 "Serve with maple syrup."
+staged EditLine(L2)
+root > vegan.txt $ as carol insert 3 "Add vanilla."
+staged InsertLine(L4)
+root > vegan.txt $ save
+saved c3 (2 ops)
+root > vegan.txt $ open recipes.txt
+root > recipes.txt $ as alice delete 2
+staged DeleteLine(L2)
+root > recipes.txt $ save
+saved c4 (1 op)
+root > recipes.txt $ merge vegan.txt into recipes.txt
+conflict on L2 (edit vs delete)
+  current : (deleted)
+  incoming: "Serve with maple syrup."
+choose keep or take (or abort): maybe
+choose keep, take or abort: take
+merged vegan.txt into recipes.txt as c5: 2 applied, 0 skipped, 0 kept, 0 noted
+root > recipes.txt $ show
+1 [alice] Pancakes need eggs and flour.
+2 [carol] Serve with maple syrup.
+3 [carol] Add vanilla.
+4 [alice] Cook five minutes per side.
+recipes.txt | head c5 | 4 lines | staged 0 | links out 0 | backlinks 0 | blocked 0
+allocations: 0 live

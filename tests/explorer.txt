@@ -1,0 +1,54 @@
+mkdir university
+cd university
+mkdir assignments
+new notes.txt
+open notes.txt
+as alice add "Buy milk."
+as bob add "Call mom."
+as carol add "Read chapter 4."
+save
+new report.md
+new data.csv
+new todo.txt
+new ideas.txt
+open ideas.txt
+as alice add "a"
+as alice add "bb"
+save
+cd ..
+cd university
+star notes.txt
+props notes.txt
+props assignments
+star assignments
+ls
+ls size desc
+ls modified desc
+ls ext asc
+ls name desc
+ls bogus
+star report.md
+star report.md
+unstar report.md
+unstar report.md
+cd assignments
+new draft.txt
+rm draft.txt
+cd ..
+rm assignments
+bin
+restore 1
+restore 7
+bin
+emptybin
+bin
+new draft.txt
+rm draft.txt
+mkdir assignments
+restore 3
+cd /
+new draft.txt
+cd university
+rm draft.txt
+bin
+restore 4

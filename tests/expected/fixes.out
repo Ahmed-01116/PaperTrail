@@ -1,0 +1,134 @@
+root $ block spam
+blocked spam
+root $ new a.txt
+created a.txt (F1)
+root $ open a.txt
+root > a.txt $ as alice add "x"
+staged InsertLine(L1)
+root > a.txt $ save
+saved c2 (1 op)
+root > a.txt $ fork a.txt b.txt
+created b.txt (F2) as a fork of a.txt at c2
+root > a.txt $ as alice edit 1 "eggs milk y"
+staged EditLine(L1)
+root > a.txt $ save
+saved c3 (1 op)
+root > a.txt $ open b.txt
+root > b.txt $ as bob add "honey toast"
+staged InsertLine(L2)
+root > b.txt $ as bob edit 1 "tea z"
+staged EditLine(L1)
+root > b.txt $ save
+saved c4 (2 ops)
+root > b.txt $ open a.txt
+root > a.txt $ blocked
+spam
+exact lookups avoided: 8
+root > a.txt $ merge b.txt into a.txt
+conflict on L1 (edit vs edit)
+  current : "eggs milk y"
+  incoming: "tea z"
+choose keep or take (or abort): abort
+merge aborted, nothing changed
+root > a.txt $ blocked
+spam
+exact lookups avoided: 8
+root > a.txt $ new e.txt
+created e.txt (F3)
+root > a.txt $ open e.txt
+root > e.txt $ as alice add "{{embed:g.txt}}"
+staged InsertLine(L3)
+root > e.txt $ save
+saved c6 (1 op)
+root > e.txt $ fork e.txt g.txt
+error: fork rejected, it would create an embed cycle
+root > e.txt $ new h.txt
+created h.txt (F4)
+root > e.txt $ cd /
+root $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root $ cd abcdefghijklmnopqrstuvwxyz012345
+root > abcdefghijklmnopqrstuvwxyz012345 $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root > abcdefghijklmnopqrstuvwxyz012345 $ cd abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ cd abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ cd abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ cd abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ mkdir abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ cd abcdefghijklmnopqrstuvwxyz012345
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ new t.txt
+created t.txt (F5)
+root > ... > abcdefghijklmnopqrstuvwxyz012345 $ cd /
+root $ open h.txt
+root > h.txt $ as alice embed /abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/abcdefghijklmnopqrstuvwxyz012345/t.txt
+error: line text is longer than 200 characters
+root > h.txt $ show
+h.txt | head c7 | 0 lines | staged 0 | links out 0 | backlinks 0 | blocked 0
+root > h.txt $ cd /
+root $ new abcdefghijklmnopqrstuvwxyz01.txt
+created abcdefghijklmnopqrstuvwxyz01.txt (F6)
+root $ rm abcdefghijklmnopqrstuvwxyz01.txt
+moved abcdefghijklmnopqrstuvwxyz01.txt to the recycle bin as item 1
+root $ new abcdefghijklmnopqrstuvwxyz01.txt
+created abcdefghijklmnopqrstuvwxyz01.txt (F7)
+root $ restore 1
+restored /abcdefghijklmnopqrs_restored.txt (abcdefghijklmnopqrstuvwxyz01.txt was taken)
+root $ new .env
+created .env (F8)
+root $ rm .env
+moved .env to the recycle bin as item 2
+root $ new .env
+created .env (F9)
+root $ restore 2
+restored /_restored.env (.env was taken)
+root $ mkdir dir
+root $ cd dir
+root > dir $ new f
+created f (F10)
+root > dir $ cd /
+root $ rm dir/f
+moved f to the recycle bin as item 3
+root $ rm dir
+moved dir/ to the recycle bin as item 4
+root $ mkdir dir
+root $ restore 3
+restored /f (its folder /dir is not available)
+root $ mkdir order
+root $ cd order
+root > order $ new first.txt
+created first.txt (F11)
+root > order $ new second.txt
+created second.txt (F12)
+root > order $ rm first.txt
+moved first.txt to the recycle bin as item 5
+root > order $ restore 5
+restored /order/first.txt
+root > order $ ls ext
+  first.txt            0 lines       0 B    t=60
+  second.txt           0 lines       0 B    t=61
+root > order $ open second.txt
+root > order > second.txt $ as bob insert 99999999999999999999 "x"
+error: cannot insert at line 99999999999999999999 (the document has 0 lines; use 1 to 1)
+root > order > second.txt $ as bob delete 0007
+error: line 7 does not exist (the document has 0 lines)
+root > order > second.txt $ restore 00042
+error: the bin has no item 42
+root > order > second.txt $ related 1000000
+root > order > second.txt $ similar 5000000 50
+rank  A                 B                  bloom   exact   note
+1     /a.txt            /e.txt              100%      0%
+root > order > second.txt $ fptest bloom 16 65 1
+fptest bloom m=16 k=65 n=1
+formula : 32.36%    (1 - e^(-kn/m))^k
+measured : 100.00%   (10000 of 10000 queries answered "probably present")
+root > order > second.txt $ fptest bloom 99999999 7 1
+error: fptest supports m up to 16777216, k up to 1000 and n up to 1000000
+root > order > second.txt $ check on
+root > order > second.txt $ run missing.txt
+error: cannot open missing.txt
+root > order > second.txt $ exit extra
+error: usage: exit
+root > order > second.txt $ check off
+invariants: all ok (checked after 2 commands)
+allocations: 0 live

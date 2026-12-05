@@ -1,0 +1,57 @@
+root $ new notes.txt
+created notes.txt (F1)
+root $ open notes.txt
+root > notes.txt $ as alice add "Buy milk."
+staged InsertLine(L1)
+root > notes.txt $ as alice add "Call mom."
+staged InsertLine(L2)
+root > notes.txt $ as alice add "Read."
+staged InsertLine(L3)
+root > notes.txt $ as alice add "Pay rent."
+staged InsertLine(L4)
+root > notes.txt $ save
+saved c2 (4 ops)
+root > notes.txt $ block spam
+blocked spam
+root > notes.txt $ block spam
+error: spam is already blocked
+root > notes.txt $ block Spam!
+error: a blocked word may contain only letters and digits
+root > notes.txt $ as bob add "Buy SPAM, eggs and milk."
+staged InsertLine(L5)
+warning: line 5 contains blocked word "spam"
+root > notes.txt $ show
+1 [alice] Buy milk.
+2 [alice] Call mom.
+3 [alice] Read.
+4 [alice] Pay rent.
+5 [bob] Buy SPAM, eggs and milk.
+notes.txt | head c2 | 5 lines | staged 1 | links out 0 | backlinks 0 | blocked 1
+root > notes.txt $ block scam
+blocked scam
+root > notes.txt $ blocked
+scam
+spam
+exact lookups avoided: 4
+root > notes.txt $ as bob add "SPAM-free spammer spam2"
+staged InsertLine(L6)
+warning: line 6 contains blocked word "spam"
+root > notes.txt $ unblock spam
+unblocked spam
+root > notes.txt $ unblock hello
+error: hello is not blocked
+root > notes.txt $ blocked
+scam
+exact lookups avoided: 7
+root > notes.txt $ fptest bloom 640 7 64
+fptest bloom m=640 k=7 n=64
+formula : 0.82%    (1 - e^(-kn/m))^k
+measured : 0.83%   (83 of 10000 queries answered "probably present")
+root > notes.txt $ fptest counting 64 3 200
+fptest counting m=64 k=3 n=200
+formula : 99.97%    (1 - e^(-kn/m))^k
+measured : 100.00%   (10000 of 10000 queries answered "probably present")
+saturated counters: 3
+root > notes.txt $ fptest bloom 0 1 1
+error: usage: fptest <bloom|counting> <m> <k> <n>
+allocations: 0 live

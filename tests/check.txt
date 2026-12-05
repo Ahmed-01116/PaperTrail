@@ -1,0 +1,5 @@
+check on
+new a.txt
+open a.txt
+as alice add "Hi."
+check off

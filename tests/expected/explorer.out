@@ -1,0 +1,125 @@
+root $ mkdir university
+root $ cd university
+root > university $ mkdir assignments
+root > university $ new notes.txt
+created notes.txt (F1)
+root > university $ open notes.txt
+root > university > notes.txt $ as alice add "Buy milk."
+staged InsertLine(L1)
+root > university > notes.txt $ as bob add "Call mom."
+staged InsertLine(L2)
+root > university > notes.txt $ as carol add "Read chapter 4."
+staged InsertLine(L3)
+root > university > notes.txt $ save
+saved c2 (3 ops)
+root > university > notes.txt $ new report.md
+created report.md (F2)
+root > university > notes.txt $ new data.csv
+created data.csv (F3)
+root > university > notes.txt $ new todo.txt
+created todo.txt (F4)
+root > university > notes.txt $ new ideas.txt
+created ideas.txt (F5)
+root > university > notes.txt $ open ideas.txt
+root > university > ideas.txt $ as alice add "a"
+staged InsertLine(L4)
+root > university > ideas.txt $ as alice add "bb"
+staged InsertLine(L5)
+root > university > ideas.txt $ save
+saved c7 (2 ops)
+root > university > ideas.txt $ cd ..
+root $ cd university
+root > university $ star notes.txt
+root > university $ props notes.txt
+name: notes.txt
+extension: .txt
+lines: 3
+size: 36 bytes
+last modified: t=9
+starred: yes
+root > university $ props assignments
+error: only files have properties
+root > university $ star assignments
+error: only files can be starred
+root > university $ ls
+* notes.txt            3 lines      36 B    t=9
+  assignments/
+  data.csv             0 lines       0 B    t=11
+  ideas.txt            2 lines       5 B    t=17
+  report.md            0 lines       0 B    t=10
+  todo.txt             0 lines       0 B    t=12
+root > university $ ls size desc
+* notes.txt            3 lines      36 B    t=9
+  assignments/
+  ideas.txt            2 lines       5 B    t=17
+  report.md            0 lines       0 B    t=10
+  data.csv             0 lines       0 B    t=11
+  todo.txt             0 lines       0 B    t=12
+root > university $ ls modified desc
+* notes.txt            3 lines      36 B    t=9
+  assignments/
+  ideas.txt            2 lines       5 B    t=17
+  todo.txt             0 lines       0 B    t=12
+  data.csv             0 lines       0 B    t=11
+  report.md            0 lines       0 B    t=10
+root > university $ ls ext asc
+* notes.txt            3 lines      36 B    t=9
+  assignments/
+  data.csv             0 lines       0 B    t=11
+  report.md            0 lines       0 B    t=10
+  todo.txt             0 lines       0 B    t=12
+  ideas.txt            2 lines       5 B    t=17
+root > university $ ls name desc
+* notes.txt            3 lines      36 B    t=9
+  assignments/
+  todo.txt             0 lines       0 B    t=12
+  report.md            0 lines       0 B    t=10
+  ideas.txt            2 lines       5 B    t=17
+  data.csv             0 lines       0 B    t=11
+root > university $ ls bogus
+error: usage: ls [name|modified|size|ext] [asc|desc]
+root > university $ star report.md
+root > university $ star report.md
+error: report.md is already starred
+root > university $ unstar report.md
+root > university $ unstar report.md
+error: report.md is not starred
+root > university $ cd assignments
+root > university > assignments $ new draft.txt
+created draft.txt (F6)
+root > university > assignments $ rm draft.txt
+moved draft.txt to the recycle bin as item 1
+root > university > assignments $ cd ..
+root > university $ rm assignments
+moved assignments/ to the recycle bin as item 2
+root > university $ bin
+1 draft.txt      from /university/assignments
+2 assignments/   from /university   (0 documents)
+root > university $ restore 1
+restored /draft.txt (its folder /university/assignments is not available)
+root > university $ restore 7
+error: the bin has no item 7
+root > university $ bin
+2 assignments/   from /university   (0 documents)
+root > university $ emptybin
+emptied the bin: 1 item deleted permanently, 0 documents freed
+root > university $ bin
+the bin is empty
+root > university $ new draft.txt
+created draft.txt (F7)
+root > university $ rm draft.txt
+moved draft.txt to the recycle bin as item 3
+root > university $ mkdir assignments
+root > university $ restore 3
+restored /university/draft.txt
+root > university $ cd /
+root $ new draft.txt
+error: draft.txt already exists in /
+root $ cd university
+root > university $ rm draft.txt
+moved draft.txt to the recycle bin as item 4
+root > university $ bin
+4 draft.txt      from /university
+root > university $ restore 4
+restored /university/draft.txt
+allocations: 0 live

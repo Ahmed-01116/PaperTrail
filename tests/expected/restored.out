@@ -1,0 +1,40 @@
+root $ new draft.txt
+created draft.txt (F1)
+root $ mkdir u
+root $ cd u
+root > u $ mkdir a
+root > u $ cd a
+root > u > a $ new draft.txt
+created draft.txt (F2)
+root > u > a $ rm draft.txt
+moved draft.txt to the recycle bin as item 1
+root > u > a $ cd ..
+root > u $ rm a
+moved a/ to the recycle bin as item 2
+root > u $ restore 1
+restored /draft_restored.txt (its folder is not available; draft.txt was taken)
+root > u $ new draft_restored.txt
+created draft_restored.txt (F3)
+root > u $ mkdir sub
+root > u $ cd sub
+root > u > sub $ new n.txt
+created n.txt (F4)
+root > u > sub $ rm n.txt
+moved n.txt to the recycle bin as item 3
+root > u > sub $ cd ..
+root > u $ rm sub
+moved sub/ to the recycle bin as item 4
+root > u $ mkdir sub
+root > u $ cd sub
+root > u > sub $ new n.txt
+created n.txt (F5)
+root > u > sub $ restore 3
+restored /n.txt (its folder /u/sub is not available)
+root > u > sub $ cd /u
+root > u $ restore 4
+restored /u/sub_restored (sub was taken)
+root > u $ ls
+  sub/
+  sub_restored/
+  draft_restored.txt    0 lines       0 B    t=11
+allocations: 0 live
