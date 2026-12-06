@@ -1,427 +1,842 @@
-// ds.h - foundation data structures for PaperTrail, all hand-written.
-// Dynamic array, ring queue, stack, hash map / hash set, bounded min-heap,
-// stable merge sort, and the hash functions fixed by Section 3.3.
-// No STL containers or algorithms are used anywhere in the project.
+// ds.h - PaperTrail basic data structures
+// All structures are written manually. No STL containers or algorithms.
+
 #ifndef PT_DS_H
 #define PT_DS_H
 
 #include <string>
 
-// ---------------------------------------------------------------------------
-// Hash functions (Section 3.3)
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// HASH FUNCTIONS
+// --------------------------------------------------
 
-// Integer keys: hash(id) = (id * 2654435761) mod 2^32.
-inline unsigned int hashOf(unsigned long long id) {
-    return (unsigned int)(id * 2654435761ULL);  // unsigned wrap keeps the low 32 bits
+inline unsigned int hashOf(unsigned long long id)
+{
+    return (unsigned int)(id * 2654435761ULL);
 }
 
-// FNV-1a 32-bit for strings.
-inline unsigned int fnv1a(const std::string& s) {
-    unsigned int h = 2166136261u;
-    for (unsigned char c : s) {
-        h ^= c;
-        h *= 16777619u;
+inline unsigned int fnv1a(const std::string &s)
+{
+    unsigned int hash = 2166136261u;
+
+    for (int i = 0; i < (int)s.size(); i++)
+    {
+        hash = hash ^ (unsigned char)s[i];
+        hash = hash * 16777619u;
     }
-    return h;
+
+    return hash;
 }
 
-// djb2 (used as the second Bloom hash).
-inline unsigned int djb2(const std::string& s) {
-    unsigned int h = 5381u;
-    for (unsigned char c : s) h = h * 33u + c;
-    return h;
+inline unsigned int djb2(const std::string &s)
+{
+    unsigned int hash = 5381u;
+
+    for (int i = 0; i < (int)s.size(); i++)
+        hash = hash * 33u + (unsigned char)s[i];
+
+    return hash;
 }
 
-inline unsigned int hashOf(const std::string& s) { return fnv1a(s); }
+inline unsigned int hashOf(const std::string &s)
+{
+    return fnv1a(s);
+}
 
-// ---------------------------------------------------------------------------
-// DynArray: growable array that doubles its capacity when full.
-// push is O(1) amortised.
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// 1. DYNAMIC ARRAY
+// --------------------------------------------------
+
 template <class T>
-class DynArray {
-public:
-    DynArray() : data_(nullptr), size_(0), cap_(0) {}
-    ~DynArray() { delete[] data_; }
+class DynArray
+{
+private:
+    T *data;
+    int used;
+    int capacityValue;
 
-    DynArray(const DynArray& o) : data_(nullptr), size_(0), cap_(0) { copyFrom(o); }
-    DynArray& operator=(const DynArray& o) {
-        if (this != &o) {
-            size_ = 0;
-            copyFrom(o);
+    void grow(int newCapacity)
+    {
+        T *newData = new T[newCapacity];
+
+        for (int i = 0; i < used; i++)
+            newData[i] = data[i];
+
+        delete[] data;
+
+        data = newData;
+        capacityValue = newCapacity;
+    }
+
+    void copyFrom(const DynArray &other)
+    {
+        if (capacityValue < other.used)
+        {
+            delete[] data;
+            capacityValue = other.used;
+            data = new T[capacityValue];
         }
+
+        for (int i = 0; i < other.used; i++)
+            data[i] = other.data[i];
+
+        used = other.used;
+    }
+
+public:
+    DynArray()
+    {
+        data = nullptr;
+        used = 0;
+        capacityValue = 0;
+    }
+
+    ~DynArray()
+    {
+        delete[] data;
+    }
+
+    DynArray(const DynArray &other)
+    {
+        data = nullptr;
+        used = 0;
+        capacityValue = 0;
+        copyFrom(other);
+    }
+
+    DynArray &operator=(const DynArray &other)
+    {
+        if (this != &other)
+            copyFrom(other);
+
         return *this;
     }
 
-    void push(const T& v) {
-        if (size_ == cap_) grow(cap_ == 0 ? 4 : cap_ * 2);
-        data_[size_++] = v;
-    }
-    T popBack() {
-        T v = data_[size_ - 1];
-        data_[size_ - 1] = T();  // release resources held by the slot
-        --size_;
-        return v;
-    }
-    T& operator[](int i) { return data_[i]; }
-    const T& operator[](int i) const { return data_[i]; }
-    T& get(int i) { return data_[i]; }
-    const T& get(int i) const { return data_[i]; }
-    T& back() { return data_[size_ - 1]; }
-    int size() const { return size_; }
-    bool empty() const { return size_ == 0; }
-    int capacity() const { return cap_; }
-
-    // Removes every item and gives the memory back.
-    void clear() {
-        delete[] data_;
-        data_ = nullptr;
-        size_ = cap_ = 0;
-    }
-
-    // Inserts v at index i, shifting later items right (O(n)).
-    void insertAt(int i, const T& v) {
-        if (size_ == cap_) grow(cap_ == 0 ? 4 : cap_ * 2);
-        for (int j = size_; j > i; --j) data_[j] = data_[j - 1];
-        data_[i] = v;
-        ++size_;
-    }
-    // Removes the item at index i, keeping the order of the rest (O(n)).
-    void removeAt(int i) {
-        for (int j = i; j + 1 < size_; ++j) data_[j] = data_[j + 1];
-        data_[size_ - 1] = T();
-        --size_;
-    }
-    void swapWith(DynArray& o) {
-        T* d = data_; data_ = o.data_; o.data_ = d;
-        int s = size_; size_ = o.size_; o.size_ = s;
-        int c = cap_; cap_ = o.cap_; o.cap_ = c;
-    }
-
-private:
-    void grow(int newCap) {
-        T* nd = new T[newCap];
-        for (int i = 0; i < size_; ++i) nd[i] = data_[i];
-        delete[] data_;
-        data_ = nd;
-        cap_ = newCap;
-    }
-    void copyFrom(const DynArray& o) {
-        if (cap_ < o.size_) {
-            delete[] data_;
-            data_ = new T[o.size_];
-            cap_ = o.size_;
+    void push(const T &value)
+    {
+        if (used == capacityValue)
+        {
+            if (capacityValue == 0)
+                grow(4);
+            else
+                grow(capacityValue * 2);
         }
-        for (int i = 0; i < o.size_; ++i) data_[i] = o.data_[i];
-        size_ = o.size_;
+
+        data[used] = value;
+        used++;
     }
 
-    T* data_;
-    int size_;
-    int cap_;
+    T popBack()
+    {
+        T value = data[used - 1];
+        data[used - 1] = T();
+        used--;
+        return value;
+    }
+
+    T &operator[](int index)
+    {
+        return data[index];
+    }
+
+    const T &operator[](int index) const
+    {
+        return data[index];
+    }
+
+    T &get(int index)
+    {
+        return data[index];
+    }
+
+    const T &get(int index) const
+    {
+        return data[index];
+    }
+
+    T &back()
+    {
+        return data[used - 1];
+    }
+
+    int size() const
+    {
+        return used;
+    }
+
+    bool empty() const
+    {
+        return used == 0;
+    }
+
+    int capacity() const
+    {
+        return capacityValue;
+    }
+
+    void clear()
+    {
+        delete[] data;
+        data = nullptr;
+        used = 0;
+        capacityValue = 0;
+    }
+
+    void insertAt(int index, const T &value)
+    {
+        if (used == capacityValue)
+        {
+            if (capacityValue == 0)
+                grow(4);
+            else
+                grow(capacityValue * 2);
+        }
+
+        for (int i = used; i > index; i--)
+            data[i] = data[i - 1];
+
+        data[index] = value;
+        used++;
+    }
+
+    void removeAt(int index)
+    {
+        for (int i = index; i < used - 1; i++)
+            data[i] = data[i + 1];
+
+        data[used - 1] = T();
+        used--;
+    }
+
+    void swapWith(DynArray &other)
+    {
+        T *tempData = data;
+        data = other.data;
+        other.data = tempData;
+
+        int temp = used;
+        used = other.used;
+        other.used = temp;
+
+        temp = capacityValue;
+        capacityValue = other.capacityValue;
+        other.capacityValue = temp;
+    }
 };
 
-// ---------------------------------------------------------------------------
-// RingQueue: growable, indexable circular buffer. It never overwrites:
-// when full it doubles and copies the items in front-to-back order.
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// 2. RING QUEUE
+// --------------------------------------------------
+
 template <class T>
-class RingQueue {
-public:
-    RingQueue() : slots_(nullptr), head_(0), count_(0), cap_(0) {}
-    ~RingQueue() { delete[] slots_; }
-    RingQueue(const RingQueue&) = delete;
-    RingQueue& operator=(const RingQueue&) = delete;
-
-    void push(const T& v) {
-        if (count_ == cap_) grow();
-        slots_[(head_ + count_) % cap_] = v;
-        ++count_;
-    }
-    T pop() {
-        T v = slots_[head_];
-        slots_[head_] = T();
-        head_ = (head_ + 1) % cap_;
-        --count_;
-        return v;
-    }
-    // i-th item counted from the front.
-    T& get(int i) { return slots_[(head_ + i) % cap_]; }
-    const T& get(int i) const { return slots_[(head_ + i) % cap_]; }
-    int size() const { return count_; }
-    bool empty() const { return count_ == 0; }
-    void clear() {
-        delete[] slots_;
-        slots_ = nullptr;
-        head_ = count_ = cap_ = 0;
-    }
-
+class RingQueue
+{
 private:
-    void grow() {
-        int nc = cap_ == 0 ? 4 : cap_ * 2;
-        T* ns = new T[nc];
-        for (int i = 0; i < count_; ++i) ns[i] = slots_[(head_ + i) % cap_];
-        delete[] slots_;
-        slots_ = ns;
-        cap_ = nc;
-        head_ = 0;
+    T *items;
+    int head;
+    int used;
+    int capacityValue;
+
+    void grow()
+    {
+        int newCapacity;
+
+        if (capacityValue == 0)
+            newCapacity = 4;
+        else
+            newCapacity = capacityValue * 2;
+
+        T *newItems = new T[newCapacity];
+
+        // Copy items in queue order: front to back.
+        for (int i = 0; i < used; i++)
+            newItems[i] = items[(head + i) % capacityValue];
+
+        delete[] items;
+
+        items = newItems;
+        capacityValue = newCapacity;
+        head = 0;
     }
-    T* slots_;
-    int head_;
-    int count_;
-    int cap_;
+
+    // Copying is disabled because this class owns a dynamic array.
+    RingQueue(const RingQueue &other);
+    RingQueue &operator=(const RingQueue &other);
+
+public:
+    RingQueue()
+    {
+        items = nullptr;
+        head = 0;
+        used = 0;
+        capacityValue = 0;
+    }
+
+    ~RingQueue()
+    {
+        delete[] items;
+    }
+
+    void push(const T &value)
+    {
+        if (used == capacityValue)
+            grow();
+
+        int position = (head + used) % capacityValue;
+        items[position] = value;
+        used++;
+    }
+
+    T pop()
+    {
+        T value = items[head];
+        items[head] = T();
+
+        head = (head + 1) % capacityValue;
+        used--;
+
+        return value;
+    }
+
+    T &get(int index)
+    {
+        return items[(head + index) % capacityValue];
+    }
+
+    const T &get(int index) const
+    {
+        return items[(head + index) % capacityValue];
+    }
+
+    int size() const
+    {
+        return used;
+    }
+
+    bool empty() const
+    {
+        return used == 0;
+    }
+
+    void clear()
+    {
+        delete[] items;
+        items = nullptr;
+        head = 0;
+        used = 0;
+        capacityValue = 0;
+    }
 };
 
-// ---------------------------------------------------------------------------
-// Stack: last in, first out, built on DynArray.
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// 3. STACK
+// --------------------------------------------------
+
 template <class T>
-class Stack {
-public:
-    void push(const T& v) { a_.push(v); }
-    T pop() { return a_.popBack(); }
-    T& top() { return a_.back(); }
-    bool empty() const { return a_.empty(); }
-    int size() const { return a_.size(); }
-    void clear() { a_.clear(); }
-
+class Stack
+{
 private:
-    DynArray<T> a_;
+    DynArray<T> items;
+
+public:
+    void push(const T &value)
+    {
+        items.push(value);
+    }
+
+    T pop()
+    {
+        return items.popBack();
+    }
+
+    T &top()
+    {
+        return items.back();
+    }
+
+    bool empty() const
+    {
+        return items.empty();
+    }
+
+    int size() const
+    {
+        return items.size();
+    }
+
+    void clear()
+    {
+        items.clear();
+    }
 };
 
-// ---------------------------------------------------------------------------
-// HashMap: separate chaining. New entries go to the end of their chain.
-// When size / buckets > 0.75 after an insert the bucket count doubles and
-// every entry is reinserted.
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// 4. HASH MAP - SEPARATE CHAINING
+// --------------------------------------------------
+
 template <class K, class V>
-class HashMap {
-    struct Entry {
+class HashMap
+{
+private:
+    struct Entry
+    {
         K key;
-        V val;
-        Entry* next;
+        V value;
+        Entry *next;
     };
 
-public:
-    explicit HashMap(int initialBuckets = 8)
-        : buckets_(nullptr), nb_(initialBuckets), count_(0) {
-        buckets_ = new Entry*[nb_];
-        for (int i = 0; i < nb_; ++i) buckets_[i] = nullptr;
-    }
-    ~HashMap() {
-        clear();
-        delete[] buckets_;
-    }
-    HashMap(const HashMap&) = delete;
-    HashMap& operator=(const HashMap&) = delete;
+    Entry **buckets;
+    int bucketTotal;
+    int used;
 
-    int size() const { return count_; }
-    int bucketCount() const { return nb_; }
+    // Copying is disabled because this class owns linked-list nodes.
+    HashMap(const HashMap &other);
+    HashMap &operator=(const HashMap &other);
 
-    V* find(const K& key) const {
-        Entry* e = buckets_[hashOf(key) % (unsigned int)nb_];
-        while (e) {
-            if (e->key == key) return &e->val;
-            e = e->next;
+    void rehash(int newBucketTotal)
+    {
+        Entry **oldBuckets = buckets;
+        int oldTotal = bucketTotal;
+
+        buckets = new Entry *[newBucketTotal];
+        bucketTotal = newBucketTotal;
+
+        for (int i = 0; i < bucketTotal; i++)
+            buckets[i] = nullptr;
+
+        for (int i = 0; i < oldTotal; i++)
+        {
+            Entry *current = oldBuckets[i];
+
+            while (current != nullptr)
+            {
+                Entry *nextEntry = current->next;
+
+                int newIndex = hashOf(current->key) % bucketTotal;
+                current->next = nullptr;
+
+                if (buckets[newIndex] == nullptr)
+                {
+                    buckets[newIndex] = current;
+                }
+                else
+                {
+                    Entry *last = buckets[newIndex];
+
+                    while (last->next != nullptr)
+                        last = last->next;
+
+                    last->next = current;
+                }
+
+                current = nextEntry;
+            }
         }
+
+        delete[] oldBuckets;
+    }
+
+public:
+    explicit HashMap(int startingBuckets = 8)
+    {
+        buckets = nullptr;
+        bucketTotal = startingBuckets;
+        used = 0;
+
+        buckets = new Entry *[bucketTotal];
+
+        for (int i = 0; i < bucketTotal; i++)
+            buckets[i] = nullptr;
+    }
+
+    ~HashMap()
+    {
+        clear();
+        delete[] buckets;
+    }
+
+    int size() const
+    {
+        return used;
+    }
+
+    int bucketCount() const
+    {
+        return bucketTotal;
+    }
+
+    V *find(const K &key) const
+    {
+        int index = hashOf(key) % bucketTotal;
+        Entry *current = buckets[index];
+
+        while (current != nullptr)
+        {
+            if (current->key == key)
+                return &current->value;
+
+            current = current->next;
+        }
+
         return nullptr;
     }
-    bool contains(const K& key) const { return find(key) != nullptr; }
 
-    // Inserts or updates.
-    void put(const K& key, const V& val) {
-        unsigned int b = hashOf(key) % (unsigned int)nb_;
-        Entry** link = &buckets_[b];
-        while (*link) {
-            if ((*link)->key == key) {
-                (*link)->val = val;
-                return;
-            }
-            link = &(*link)->next;
-        }
-        Entry* e = new Entry;
-        e->key = key;
-        e->val = val;
-        e->next = nullptr;
-        *link = e;  // end of the chain
-        ++count_;
-        if ((long long)count_ * 4 > (long long)nb_ * 3) rehash(nb_ * 2);
+    bool contains(const K &key) const
+    {
+        return find(key) != nullptr;
     }
 
-    bool remove(const K& key) {
-        unsigned int b = hashOf(key) % (unsigned int)nb_;
-        Entry** link = &buckets_[b];
-        while (*link) {
-            if ((*link)->key == key) {
-                Entry* dead = *link;
-                *link = dead->next;
-                delete dead;
-                --count_;
+    void put(const K &key, const V &value)
+    {
+        int index = hashOf(key) % bucketTotal;
+        Entry *current = buckets[index];
+
+        // If key already exists, update its value.
+        while (current != nullptr)
+        {
+            if (current->key == key)
+            {
+                current->value = value;
+                return;
+            }
+
+            current = current->next;
+        }
+
+        // Add new entry at the end of the chain.
+        Entry *newEntry = new Entry;
+        newEntry->key = key;
+        newEntry->value = value;
+        newEntry->next = nullptr;
+
+        if (buckets[index] == nullptr)
+        {
+            buckets[index] = newEntry;
+        }
+        else
+        {
+            current = buckets[index];
+
+            while (current->next != nullptr)
+                current = current->next;
+
+            current->next = newEntry;
+        }
+
+        used++;
+
+        // Rehash if load factor becomes greater than 0.75.
+        if (used * 4 > bucketTotal * 3)
+            rehash(bucketTotal * 2);
+    }
+
+    bool remove(const K &key)
+    {
+        int index = hashOf(key) % bucketTotal;
+
+        Entry *current = buckets[index];
+        Entry *previous = nullptr;
+
+        while (current != nullptr)
+        {
+            if (current->key == key)
+            {
+                if (previous == nullptr)
+                    buckets[index] = current->next;
+                else
+                    previous->next = current->next;
+
+                delete current;
+                used--;
                 return true;
             }
-            link = &(*link)->next;
+
+            previous = current;
+            current = current->next;
         }
+
         return false;
     }
 
-    void clear() {
-        for (int i = 0; i < nb_; ++i) {
-            Entry* e = buckets_[i];
-            while (e) {
-                Entry* n = e->next;
-                delete e;
-                e = n;
+    void clear()
+    {
+        for (int i = 0; i < bucketTotal; i++)
+        {
+            Entry *current = buckets[i];
+
+            while (current != nullptr)
+            {
+                Entry *nextEntry = current->next;
+                delete current;
+                current = nextEntry;
             }
-            buckets_[i] = nullptr;
+
+            buckets[i] = nullptr;
         }
-        count_ = 0;
+
+        used = 0;
     }
 
-    // Visits every entry (bucket order, then chain order).
     template <class F>
-    void forEach(F f) const {
-        for (int i = 0; i < nb_; ++i)
-            for (Entry* e = buckets_[i]; e; e = e->next) f(e->key, e->val);
-    }
+    void forEach(F function) const
+    {
+        for (int i = 0; i < bucketTotal; i++)
+        {
+            Entry *current = buckets[i];
 
-    // Exchanges contents in O(1) (merge swaps its working copy in).
-    void swapWith(HashMap& o) {
-        Entry** b = buckets_; buckets_ = o.buckets_; o.buckets_ = b;
-        int x = nb_; nb_ = o.nb_; o.nb_ = x;
-        x = count_; count_ = o.count_; o.count_ = x;
-    }
-
-    // Exact-set helpers (HashMap<K,char> used as a set).
-    void add(const K& key) {
-        if (!contains(key)) put(key, V());
-    }
-
-private:
-    void rehash(int newCount) {
-        Entry** old = buckets_;
-        int oldCount = nb_;
-        buckets_ = new Entry*[newCount];
-        nb_ = newCount;
-        for (int i = 0; i < nb_; ++i) buckets_[i] = nullptr;
-        for (int i = 0; i < oldCount; ++i) {
-            Entry* e = old[i];
-            while (e) {
-                Entry* n = e->next;
-                e->next = nullptr;
-                Entry** link = &buckets_[hashOf(e->key) % (unsigned int)nb_];
-                while (*link) link = &(*link)->next;
-                *link = e;  // reinsert at the end of the new chain
-                e = n;
+            while (current != nullptr)
+            {
+                function(current->key, current->value);
+                current = current->next;
             }
         }
-        delete[] old;
     }
 
-    Entry** buckets_;
-    int nb_;
-    int count_;
+    void swapWith(HashMap &other)
+    {
+        Entry **tempBuckets = buckets;
+        buckets = other.buckets;
+        other.buckets = tempBuckets;
+
+        int temp = bucketTotal;
+        bucketTotal = other.bucketTotal;
+        other.bucketTotal = temp;
+
+        temp = used;
+        used = other.used;
+        other.used = temp;
+    }
+
+    void add(const K &key)
+    {
+        if (!contains(key))
+            put(key, V());
+    }
 };
 
 template <class K>
 using HashSet = HashMap<K, char>;
 
-// ---------------------------------------------------------------------------
-// BoundedMinHeap: keeps the k largest items seen; the root is the smallest.
-// Less(a, b) is "a is smaller than b".
-// ---------------------------------------------------------------------------
-template <class T, class Less>
-class BoundedMinHeap {
-public:
-    BoundedMinHeap(int k, Less less) : k_(k), less_(less) {}
+// --------------------------------------------------
+// 5. BOUNDED MIN HEAP
+// Keeps the k largest values. The smallest kept value
+// stays at the root.
+// --------------------------------------------------
 
-    void offer(const T& v) {
-        if (k_ <= 0) return;
-        if (a_.size() < k_) {
-            a_.push(v);
-            siftUp(a_.size() - 1);
-        } else if (less_(a_[0], v)) {  // strictly better than the root
-            a_[0] = v;
+template <class T, class Less>
+class BoundedMinHeap
+{
+private:
+    DynArray<T> items;
+    int limit;
+    Less less;
+
+    void siftUp(int index)
+    {
+        while (index > 0)
+        {
+            int parent = (index - 1) / 2;
+
+            if (!less(items[index], items[parent]))
+                break;
+
+            T temp = items[index];
+            items[index] = items[parent];
+            items[parent] = temp;
+
+            index = parent;
+        }
+    }
+
+    void siftDown(int index)
+    {
+        int n = items.size();
+
+        while (true)
+        {
+            int left = 2 * index + 1;
+            int right = left + 1;
+            int smallest = index;
+
+            if (left < n && less(items[left], items[smallest]))
+                smallest = left;
+
+            if (right < n && less(items[right], items[smallest]))
+                smallest = right;
+
+            if (smallest == index)
+                break;
+
+            T temp = items[index];
+            items[index] = items[smallest];
+            items[smallest] = temp;
+
+            index = smallest;
+        }
+    }
+
+public:
+    BoundedMinHeap(int k, Less comparison)
+    {
+        limit = k;
+        less = comparison;
+    }
+
+    void offer(const T &value)
+    {
+        if (limit <= 0)
+            return;
+
+        if (items.size() < limit)
+        {
+            items.push(value);
+            siftUp(items.size() - 1);
+        }
+        else if (less(items[0], value))
+        {
+            items[0] = value;
             siftDown(0);
         }
     }
-    int size() const { return a_.size(); }
-    const T& peek() const { return a_[0]; }
-    T popMin() {
-        T top = a_[0];
-        a_[0] = a_.back();
-        a_.popBack();
-        if (!a_.empty()) siftDown(0);
-        return top;
-    }
-    const T& at(int i) const { return a_[i]; }
 
-private:
-    void siftUp(int i) {
-        while (i > 0) {
-            int p = (i - 1) / 2;
-            if (!less_(a_[i], a_[p])) break;
-            T t = a_[i]; a_[i] = a_[p]; a_[p] = t;
-            i = p;
-        }
+    int size() const
+    {
+        return items.size();
     }
-    void siftDown(int i) {
-        int n = a_.size();
-        while (true) {
-            int l = 2 * i + 1, r = l + 1, m = i;
-            if (l < n && less_(a_[l], a_[m])) m = l;
-            if (r < n && less_(a_[r], a_[m])) m = r;
-            if (m == i) break;
-            T t = a_[i]; a_[i] = a_[m]; a_[m] = t;
-            i = m;
-        }
+
+    const T &peek() const
+    {
+        return items[0];
     }
-    DynArray<T> a_;
-    int k_;
-    Less less_;
+
+    T popMin()
+    {
+        T smallest = items[0];
+
+        items[0] = items.back();
+        items.popBack();
+
+        if (!items.empty())
+            siftDown(0);
+
+        return smallest;
+    }
+
+    const T &at(int index) const
+    {
+        return items[index];
+    }
 };
 
-// ---------------------------------------------------------------------------
-// Stable merge sort. Equal items keep their previous order because on a tie
-// the left half is taken first. For descending order the caller passes a
-// reversed comparison (less(b, a)), never a reversed list.
-// ---------------------------------------------------------------------------
+// --------------------------------------------------
+// 6. STABLE MERGE SORT
+// Equal values keep their original order.
+// --------------------------------------------------
+
 template <class T, class Less>
-void mergeSortRange(DynArray<T>& a, T* tmp, int lo, int hi, Less& less) {
-    if (hi - lo < 2) return;
-    int mid = lo + (hi - lo) / 2;
-    mergeSortRange(a, tmp, lo, mid, less);
-    mergeSortRange(a, tmp, mid, hi, less);
-    int i = lo, j = mid, k = lo;
-    while (i < mid && j < hi) {
-        if (less(a[j], a[i])) tmp[k++] = a[j++];  // only strictly smaller jumps ahead
-        else tmp[k++] = a[i++];
+void mergeSortRange(DynArray<T> &items, T *temp,
+                    int start, int end, Less &less)
+{
+    if (end - start < 2)
+        return;
+
+    int middle = (start + end) / 2;
+
+    mergeSortRange(items, temp, start, middle, less);
+    mergeSortRange(items, temp, middle, end, less);
+
+    int left = start;
+    int right = middle;
+    int write = start;
+
+    while (left < middle && right < end)
+    {
+        // On equal values, take from the left side first.
+        if (less(items[right], items[left]))
+        {
+            temp[write] = items[right];
+            right++;
+        }
+        else
+        {
+            temp[write] = items[left];
+            left++;
+        }
+
+        write++;
     }
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < hi) tmp[k++] = a[j++];
-    for (int x = lo; x < hi; ++x) a[x] = tmp[x];
+
+    while (left < middle)
+    {
+        temp[write] = items[left];
+        left++;
+        write++;
+    }
+
+    while (right < end)
+    {
+        temp[write] = items[right];
+        right++;
+        write++;
+    }
+
+    for (int i = start; i < end; i++)
+        items[i] = temp[i];
 }
 
 template <class T, class Less>
-void stableSort(DynArray<T>& a, Less less) {
-    int n = a.size();
-    if (n < 2) return;
-    T* tmp = new T[n];
-    mergeSortRange(a, tmp, 0, n, less);
-    delete[] tmp;
+void stableSort(DynArray<T> &items, Less less)
+{
+    int n = items.size();
+
+    if (n < 2)
+        return;
+
+    T *temp = new T[n];
+
+    mergeSortRange(items, temp, 0, n, less);
+
+    delete[] temp;
 }
 
-// Case-insensitive comparison of two names: <0, 0, >0.
-inline int ciCompare(const std::string& a, const std::string& b) {
-    size_t n = a.size() < b.size() ? a.size() : b.size();
-    for (size_t i = 0; i < n; ++i) {
-        char x = a[i], y = b[i];
-        if (x >= 'A' && x <= 'Z') x = (char)(x - 'A' + 'a');
-        if (y >= 'A' && y <= 'Z') y = (char)(y - 'A' + 'a');
-        if (x != y) return (unsigned char)x < (unsigned char)y ? -1 : 1;
+// --------------------------------------------------
+// CASE-INSENSITIVE STRING COMPARISON
+// --------------------------------------------------
+
+inline int ciCompare(const std::string &a, const std::string &b)
+{
+    int commonLength;
+
+    if (a.size() < b.size())
+        commonLength = (int)a.size();
+    else
+        commonLength = (int)b.size();
+
+    for (int i = 0; i < commonLength; i++)
+    {
+        char x = a[i];
+        char y = b[i];
+
+        if (x >= 'A' && x <= 'Z')
+            x = x - 'A' + 'a';
+
+        if (y >= 'A' && y <= 'Z')
+            y = y - 'A' + 'a';
+
+        if (x < y)
+            return -1;
+
+        if (x > y)
+            return 1;
     }
-    if (a.size() == b.size()) return 0;
-    return a.size() < b.size() ? -1 : 1;
+
+    if (a.size() == b.size())
+        return 0;
+
+    if (a.size() < b.size())
+        return -1;
+
+    return 1;
 }
 
 #endif
